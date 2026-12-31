@@ -11,8 +11,7 @@
   <style>
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
-    body { font-family: "Segoe UI", Tahoma, sans-serif; background: #0876c7; }
-    .wallpaper { position: fixed; inset: 0; width: 100%; height: 100%; }
+    body { font-family: "Segoe UI", Tahoma, sans-serif; background: linear-gradient(135deg, #08b5df 0%, #0879c5 48%, #073783 100%); }
     .desktop { position: fixed; inset: 0 0 48px; }
     .desktop-icons { position: absolute; inset: 12px auto auto 12px; display: grid; gap: 12px; }
     .desktop-icon { width: 86px; min-height: 82px; padding: 5px 3px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; color: white; font: 12px/1.2 "Segoe UI", Tahoma, sans-serif; text-align: center; text-shadow: 1px 1px 2px #123c69, 0 1px 4px #123c69; cursor: default; }
@@ -64,36 +63,6 @@
   </style>
 </head>
 <body>
-  <svg class="wallpaper" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#04b8e4"/><stop offset=".35" stop-color="#087ec8"/><stop offset=".72" stop-color="#0759b6"/><stop offset="1" stop-color="#052d83"/></linearGradient>
-      <radialGradient id="glow"><stop stop-color="#d5ffff" stop-opacity=".95"/><stop offset=".24" stop-color="#4ddfff" stop-opacity=".65"/><stop offset="1" stop-color="#00a4e8" stop-opacity="0"/></radialGradient>
-      <linearGradient id="orange" x2=".8" y2="1"><stop stop-color="#fff270"/><stop offset=".4" stop-color="#ff9b08"/><stop offset="1" stop-color="#f34e05"/></linearGradient>
-      <linearGradient id="green" x2=".7" y2="1"><stop stop-color="#f4ff96"/><stop offset=".48" stop-color="#83dc12"/><stop offset="1" stop-color="#20a90b"/></linearGradient>
-      <linearGradient id="blue" x2=".6" y2="1"><stop stop-color="#70efff"/><stop offset=".55" stop-color="#078fe0"/><stop offset="1" stop-color="#0646a7"/></linearGradient>
-      <linearGradient id="yellow" x2=".8" y2="1"><stop stop-color="#ffffa2"/><stop offset=".5" stop-color="#ffdf08"/><stop offset="1" stop-color="#f6a500"/></linearGradient>
-      <filter id="soft"><feGaussianBlur stdDeviation="32"/></filter>
-      <filter id="logo-shadow"><feGaussianBlur stdDeviation="12"/></filter>
-    </defs>
-    <rect width="1600" height="900" fill="url(#sky)"/>
-    <ellipse cx="260" cy="760" rx="560" ry="450" fill="url(#glow)"/>
-    <path d="M-100 880 Q240 615 550 810 T1130 820" fill="none" stroke="#e7ffff" stroke-opacity=".65" stroke-width="6" filter="url(#soft)"/>
-    <path d="M-100 890 Q210 635 540 800 T1100 812" fill="none" stroke="#efffff" stroke-opacity=".85" stroke-width="2"/>
-    <path d="M-20 830 Q340 680 760 760 T1610 485" fill="none" stroke="#bcf8ff" stroke-opacity=".36" stroke-width="4"/>
-    <path d="M-70 900 Q180 540 510 670 T1140 520" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
-    <path d="M10 755 Q210 640 410 700" fill="none" stroke="#d5ff3e" stroke-opacity=".7" stroke-width="3"/>
-    <g transform="translate(735 235) rotate(10 100 120)">
-      <ellipse cx="105" cy="134" rx="125" ry="142" fill="#00184f" opacity=".4" filter="url(#logo-shadow)"/>
-      <path d="M8 16 Q55 -1 109 10 L99 103 Q49 91 -12 112Z" fill="url(#orange)" stroke="#fa6b11" stroke-width="3"/>
-      <path d="M120 12 Q169 22 215 5 L194 105 Q150 121 105 105Z" fill="url(#green)" stroke="#71c916" stroke-width="3"/>
-      <path d="M-17 127 Q43 106 96 119 L86 232 Q36 217 -42 244Z" fill="url(#blue)" stroke="#0878c3" stroke-width="3"/>
-      <path d="M107 121 Q148 137 190 117 L171 224 Q132 246 94 236Z" fill="url(#yellow)" stroke="#e4c900" stroke-width="3"/>
-      <path d="M109 10 L97 234" stroke="#e9ffff" stroke-opacity=".75" stroke-width="7"/>
-      <path d="M-14 117 Q90 88 202 108" fill="none" stroke="#e9ffff" stroke-opacity=".72" stroke-width="7"/>
-      <path d="M25 25 Q55 8 82 20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
-    </g>
-    <circle cx="970" cy="280" r="3" fill="white"/><circle cx="1000" cy="260" r="2" fill="white"/>
-  </svg>
 
   <main class="desktop" aria-label="Windows 7-style desktop">
     <div class="desktop-icons">
