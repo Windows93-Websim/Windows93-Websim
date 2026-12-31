@@ -3,40 +3,222 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4c99c5">
+  <meta name="theme-color" content="#0876c7">
   <meta name="description" content="A tiny corner of the web from Windows93-Websim.">
-  <title>Windows93 Websim</title>
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/233809385?v=4">
   <link rel="stylesheet" href="https://unpkg.com/7.css">
+  <title>Windows93 Websim — Desktop</title>
   <style>
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
-      background: linear-gradient(145deg, #9bd5ed, #3786b7 55%, #205b91);
-    }
-    .window {
-      width: min(34rem, 100%);
-    }
-    .window-body {
-      padding: 1.5rem;
-    }
-    .window-body h1 {
-      margin-top: 0;
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { font-family: "Segoe UI", Tahoma, sans-serif; background: #0876c7; }
+    .wallpaper { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .desktop { position: fixed; inset: 0 0 48px; }
+    .desktop-icons { position: absolute; inset: 12px auto auto 12px; display: grid; gap: 12px; }
+    .desktop-icon { width: 86px; min-height: 82px; padding: 5px 3px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: transparent; color: white; font: 12px/1.2 "Segoe UI", Tahoma, sans-serif; text-align: center; text-shadow: 1px 1px 2px #123c69, 0 1px 4px #123c69; cursor: default; }
+    button.desktop-icon { cursor: pointer; }
+    .desktop-icon:hover, .desktop-icon:focus-visible { border-color: #b7dafa; background: #75b9e855; outline: none; }
+    .desktop-icon img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 1px 2px #174b73); }
+    .desktop-icon .recycle { width: 42px; height: 50px; }
+    .profile-window { position: absolute; top: 50%; left: 50%; width: min(760px, calc(100vw - 130px)); max-height: calc(100% - 44px); transform: translate(-50%, -50%); display: flex; flex-direction: column; }
+    .profile-window[hidden] { display: none; }
+    .profile-window.maximized { position: fixed; inset: 8px; width: auto; max-height: none; transform: none; }
+    .title-bar { flex: 0 0 auto; }
+    .window-body { margin: 0; padding: 18px; overflow: auto; }
+    .profile-header { display: flex; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid #bbb; }
+    .avatar { width: 76px; height: 76px; border-radius: 6px; border: 1px solid #888; object-fit: cover; box-shadow: 0 1px 3px #0004; }
+    .profile-header h1 { margin: 0 0 4px; font-size: 1.65rem; }
+    .profile-header p { margin: 3px 0; }
+    .muted { color: #555; }
+    .repo-heading { margin: 16px 0 8px; font-size: 1.12rem; }
+    .repo-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .repo { display: block; min-width: 0; padding: 10px 12px; border: 1px solid #b8b8b8; border-radius: 4px; background: #fff; color: #222; text-decoration: none; }
+    .repo:hover, .repo:focus-visible { border-color: #1683c5; background: #f3faff; outline: 1px solid #1683c5; }
+    .repo strong { display: block; overflow-wrap: anywhere; color: #075b9c; }
+    .repo p { margin: 5px 0 8px; font-size: .9rem; line-height: 1.35; }
+    .repo small { color: #555; }
+    .taskbar { position: fixed; z-index: 20; inset: auto 0 0; height: 48px; display: flex; align-items: center; gap: 10px; padding: 4px 12px; border-top: 1px solid #d5f3ffb8; background: linear-gradient(180deg, #d6f1ffb8, #419ddba8 30%, #1768a6d9); box-shadow: 0 -1px 5px #062e5666; backdrop-filter: blur(12px); }
+    .start-button { width: 50px; height: 46px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; filter: drop-shadow(0 1px 3px #073a6a); }
+    .start-button:hover, .start-button:focus-visible { background: #b7e7ff55; outline: 1px solid #e8faff; }
+    .start-orb { width: 48px; height: 48px; }
+    .task-window { height: 36px; min-width: 150px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 1px solid #d8f2ff99; border-radius: 3px; background: linear-gradient(#ffffff55, #448ac766); color: white; text-shadow: 0 1px 2px #123c69; cursor: pointer; }
+    .task-window[hidden] { display: none; }
+    .task-window:hover { background: #d7efff77; }
+    .tray { margin-left: auto; padding: 0 8px; color: white; font-size: 12px; text-align: center; text-shadow: 0 1px 2px #123c69; }
+    #clock { display: block; }
+    .start-menu { position: fixed; z-index: 30; bottom: 52px; left: 8px; width: min(360px, calc(100vw - 16px)); padding: 8px; border-radius: 7px 7px 0 0; background: linear-gradient(135deg, #eaf5ff, #b9d8f0); box-shadow: 0 0 0 1px #fff9, 0 5px 24px #082c5c99; }
+    .start-menu[hidden] { display: none; }
+    .menu-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-bottom: 1px solid #89a9c5; font-weight: 600; }
+    .menu-user img { width: 40px; height: 40px; border: 1px solid #fff; border-radius: 4px; }
+    .menu-links { display: grid; gap: 4px; padding-top: 8px; }
+    .menu-links button, .menu-links a { width: 100%; padding: 9px 10px; border: 1px solid transparent; background: transparent; color: #172534; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+    .menu-links button:hover, .menu-links a:hover { border-color: #8db4d5; background: #fff9; }
+    @media (max-width: 560px) {
+      .desktop { inset-bottom: 48px; }
+      .profile-window { top: 10px; left: 10px; width: calc(100vw - 20px); max-height: calc(100% - 20px); transform: none; }
+      .profile-window.maximized { inset: 6px; }
+      .window-body { padding: 13px; }
+      .repo-list { grid-template-columns: 1fr; }
+      .task-window { min-width: 0; flex: 1; }
     }
   </style>
 </head>
 <body>
-  <main class="window" aria-labelledby="page-title">
-    <div class="title-bar">
-      <div class="title-bar-text">Windows93 Websim</div>
+  <svg class="wallpaper" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#04b8e4"/><stop offset=".35" stop-color="#087ec8"/><stop offset=".72" stop-color="#0759b6"/><stop offset="1" stop-color="#052d83"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#d5ffff" stop-opacity=".95"/><stop offset=".24" stop-color="#4ddfff" stop-opacity=".65"/><stop offset="1" stop-color="#00a4e8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="orange" x2=".8" y2="1"><stop stop-color="#fff270"/><stop offset=".4" stop-color="#ff9b08"/><stop offset="1" stop-color="#f34e05"/></linearGradient>
+      <linearGradient id="green" x2=".7" y2="1"><stop stop-color="#f4ff96"/><stop offset=".48" stop-color="#83dc12"/><stop offset="1" stop-color="#20a90b"/></linearGradient>
+      <linearGradient id="blue" x2=".6" y2="1"><stop stop-color="#70efff"/><stop offset=".55" stop-color="#078fe0"/><stop offset="1" stop-color="#0646a7"/></linearGradient>
+      <linearGradient id="yellow" x2=".8" y2="1"><stop stop-color="#ffffa2"/><stop offset=".5" stop-color="#ffdf08"/><stop offset="1" stop-color="#f6a500"/></linearGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="32"/></filter>
+      <filter id="logo-shadow"><feGaussianBlur stdDeviation="12"/></filter>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <ellipse cx="260" cy="760" rx="560" ry="450" fill="url(#glow)"/>
+    <path d="M-100 880 Q240 615 550 810 T1130 820" fill="none" stroke="#e7ffff" stroke-opacity=".65" stroke-width="6" filter="url(#soft)"/>
+    <path d="M-100 890 Q210 635 540 800 T1100 812" fill="none" stroke="#efffff" stroke-opacity=".85" stroke-width="2"/>
+    <path d="M-20 830 Q340 680 760 760 T1610 485" fill="none" stroke="#bcf8ff" stroke-opacity=".36" stroke-width="4"/>
+    <path d="M-70 900 Q180 540 510 670 T1140 520" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+    <path d="M10 755 Q210 640 410 700" fill="none" stroke="#d5ff3e" stroke-opacity=".7" stroke-width="3"/>
+    <g transform="translate(735 235) rotate(10 100 120)">
+      <ellipse cx="105" cy="134" rx="125" ry="142" fill="#00184f" opacity=".4" filter="url(#logo-shadow)"/>
+      <path d="M8 16 Q55 -1 109 10 L99 103 Q49 91 -12 112Z" fill="url(#orange)" stroke="#fa6b11" stroke-width="3"/>
+      <path d="M120 12 Q169 22 215 5 L194 105 Q150 121 105 105Z" fill="url(#green)" stroke="#71c916" stroke-width="3"/>
+      <path d="M-17 127 Q43 106 96 119 L86 232 Q36 217 -42 244Z" fill="url(#blue)" stroke="#0878c3" stroke-width="3"/>
+      <path d="M107 121 Q148 137 190 117 L171 224 Q132 246 94 236Z" fill="url(#yellow)" stroke="#e4c900" stroke-width="3"/>
+      <path d="M109 10 L97 234" stroke="#e9ffff" stroke-opacity=".75" stroke-width="7"/>
+      <path d="M-14 117 Q90 88 202 108" fill="none" stroke="#e9ffff" stroke-opacity=".72" stroke-width="7"/>
+      <path d="M25 25 Q55 8 82 20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
+    </g>
+    <circle cx="970" cy="280" r="3" fill="white"/><circle cx="1000" cy="260" r="2" fill="white"/>
+  </svg>
+
+  <main class="desktop" aria-label="Windows 7-style desktop">
+    <div class="desktop-icons">
+      <button class="desktop-icon" id="profileShortcut" type="button" title="Open GitHub profile">
+        <img src="https://avatars.githubusercontent.com/u/233809385?v=4" alt="">
+        <span>Windows93</span>
+      </button>
+      <div class="desktop-icon" title="Recycle Bin is empty in this beta">
+        <img class="recycle" src="https://static.wikia.nocookie.net/logopedia/images/2/2a/Recycle_Bin_Windows_Vista_empty.png/revision/latest/scale-to-width-down/250?cb=20210615183147" alt="">
+        <span>Recycle Bin</span>
+      </div>
     </div>
-    <div class="window-body">
-      <h1 id="page-title">Welcome to Windows93</h1>
-      <p>A simple place to explore, experiment, and enjoy the internet. Thanks for stopping by.</p>
-      <p><a href="https://github.com/Windows93-Websim/Windows93-Websim">Visit the project on GitHub</a></p>
-    </div>
+
+    <section class="window profile-window" id="profileWindow" aria-labelledby="windowTitle">
+      <div class="title-bar">
+        <div class="title-bar-text" id="windowTitle">Windows93 — GitHub Profile</div>
+        <div class="title-bar-controls">
+          <button type="button" aria-label="Minimize" id="minimizeWindow"></button>
+          <button type="button" aria-label="Maximize" id="maximizeWindow"></button>
+          <button type="button" aria-label="Close" id="closeWindow"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <div class="profile-header">
+          <img class="avatar" src="https://avatars.githubusercontent.com/u/233809385?v=4" alt="Windows93's GitHub avatar">
+          <div>
+            <h1>Windows93</h1>
+            <p><a href="https://github.com/Windows93-Websim">@Windows93-Websim</a></p>
+            <p class="muted">Idk</p>
+          </div>
+        </div>
+        <h2 class="repo-heading">Public repositories</h2>
+        <div class="repo-list">
+          <a class="repo" href="https://github.com/Windows93-Websim/Windows93-Websim" target="_blank" rel="noopener noreferrer">
+            <strong>Windows93-Websim</strong><p>Windows 7-inspired desktop, made for the web.</p><small>HTML</small>
+          </a>
+          <a class="repo" href="https://github.com/Windows93-Websim/Recitfy11_RECREATION" target="_blank" rel="noopener noreferrer">
+            <strong>Recitfy11_RECREATION</strong><p>ESC Used to close</p><small>C++</small>
+          </a>
+          <a class="repo" href="https://github.com/Windows93-Websim/WinUi-ifier" target="_blank" rel="noopener noreferrer">
+            <strong>WinUi-ifier</strong><p>Just a cool tool</p><small>C#</small>
+          </a>
+          <a class="repo" href="https://github.com/Windows93-Websim/BootSpy" target="_blank" rel="noopener noreferrer">
+            <strong>BootSpy</strong><p>It's just a tool? like why not use it</p><small>Repository</small>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <nav class="start-menu" id="startMenu" aria-label="Start menu" hidden>
+    <div class="menu-user"><img src="https://avatars.githubusercontent.com/u/233809385?v=4" alt=""><span>Windows93</span></div>
+    <div class="menu-links">
+      <button type="button" id="menuProfile">GitHub profile</button>
+      <a href="https://github.com/Windows93-Websim" target="_blank" rel="noopener noreferrer">Open GitHub</a>
+    </div>
+  </nav>
+
+  <footer class="taskbar">
+    <button class="start-button" id="startButton" type="button" aria-label="Open Start menu" aria-expanded="false">
+      <svg class="start-orb" viewBox="0 0 64 64" role="img" aria-label="Windows Start">
+        <defs>
+          <radialGradient id="orb" cx="35%" cy="25%" r="75%"><stop stop-color="#fff"/><stop offset=".18" stop-color="#9df3ff"/><stop offset=".55" stop-color="#19b9e8"/><stop offset=".84" stop-color="#0871bd"/><stop offset="1" stop-color="#063d83"/></radialGradient>
+          <linearGradient id="paneOrange" x2=".7" y2="1"><stop stop-color="#fff46b"/><stop offset=".5" stop-color="#ff9a05"/><stop offset="1" stop-color="#ec3b00"/></linearGradient>
+          <linearGradient id="paneGreen" x2=".8" y2="1"><stop stop-color="#f5ff89"/><stop offset=".5" stop-color="#71d400"/><stop offset="1" stop-color="#159000"/></linearGradient>
+          <linearGradient id="paneBlue" x2=".8" y2="1"><stop stop-color="#76f7ff"/><stop offset=".5" stop-color="#0799ec"/><stop offset="1" stop-color="#044397"/></linearGradient>
+          <linearGradient id="paneYellow" x2=".8" y2="1"><stop stop-color="#ffffa0"/><stop offset=".5" stop-color="#ffdf00"/><stop offset="1" stop-color="#f38a00"/></linearGradient>
+          <linearGradient id="shine" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <circle cx="32" cy="33" r="29" fill="#063b76" opacity=".8"/>
+        <circle cx="32" cy="31" r="28" fill="url(#orb)" stroke="#d7faff" stroke-width="1.5"/>
+        <circle cx="32" cy="31" r="24.7" fill="none" stroke="#fff" stroke-opacity=".52"/>
+        <g transform="rotate(12 32 31)" stroke="#ffffffaa" stroke-width=".7">
+          <path d="M14 17 Q22 13 30 16 L29 30 Q21 28 12 32Z" fill="url(#paneOrange)"/>
+          <path d="M33 16 Q41 18 51 14 L48 30 Q40 33 32 30Z" fill="url(#paneGreen)"/>
+          <path d="M11 35 Q21 31 28 34 L27 49 Q19 47 8 51Z" fill="url(#paneBlue)"/>
+          <path d="M32 34 Q40 37 47 33 L44 48 Q38 51 30 49Z" fill="url(#paneYellow)"/>
+          <path d="M31 15 L29 49 M12 33 Q30 28 49 31" fill="none" stroke="#e9ffff" stroke-width="1.3"/>
+        </g>
+        <path d="M13 25 Q17 7 34 6 Q47 7 53 18 Q43 11 31 12 Q19 13 13 25Z" fill="url(#shine)" opacity=".62"/>
+        <ellipse cx="29" cy="55" rx="15" ry="3" fill="#b9f4ff" opacity=".3"/>
+      </svg>
+    </button>
+    <button class="task-window" id="taskWindow" type="button" hidden>Windows93 — GitHub Profile</button>
+    <div class="tray"><span id="clock"></span></div>
+  </footer>
+
+  <script>
+    const profileWindow = document.getElementById('profileWindow');
+    const startMenu = document.getElementById('startMenu');
+    const startButton = document.getElementById('startButton');
+    const taskWindow = document.getElementById('taskWindow');
+
+    function setStartMenu(open) {
+      startMenu.hidden = !open;
+      startButton.setAttribute('aria-expanded', String(open));
+    }
+    function showProfile() {
+      profileWindow.hidden = false;
+      taskWindow.hidden = true;
+      setStartMenu(false);
+    }
+    startButton.addEventListener('click', () => setStartMenu(startMenu.hidden));
+    document.getElementById('profileShortcut').addEventListener('click', showProfile);
+    document.getElementById('menuProfile').addEventListener('click', showProfile);
+    document.getElementById('closeWindow').addEventListener('click', () => {
+      profileWindow.hidden = true;
+      taskWindow.hidden = true;
+    });
+    document.getElementById('minimizeWindow').addEventListener('click', () => {
+      profileWindow.hidden = true;
+      taskWindow.hidden = false;
+    });
+    document.getElementById('maximizeWindow').addEventListener('click', () => {
+      profileWindow.classList.toggle('maximized');
+    });
+    taskWindow.addEventListener('click', showProfile);
+    document.addEventListener('click', event => {
+      if (!startMenu.hidden && !startMenu.contains(event.target) && !startButton.contains(event.target)) setStartMenu(false);
+    });
+    function updateClock() {
+      document.getElementById('clock').textContent = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }).format(new Date());
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+  </script>
 </body>
 </html>
